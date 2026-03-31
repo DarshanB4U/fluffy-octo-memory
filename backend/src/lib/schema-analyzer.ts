@@ -1,4 +1,3 @@
-// Accepts both AnyPool and @neondatabase/serverless Pool — they share the same interface
 type QueryResultRow = Record<string, unknown>;
 type AnyQueryResult = { rows: QueryResultRow[] };
 type AnyPool = {
@@ -35,7 +34,6 @@ export class SchemaAnalyzer {
   constructor(private readonly pool: AnyPool) {}
 
   async analyze(): Promise<Schema> {
-    // Fetch all user tables (exclude system schemas) without checking out a client
     const tablesResult = await this.pool.query(`
       SELECT table_name
       FROM information_schema.tables

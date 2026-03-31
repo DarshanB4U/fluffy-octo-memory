@@ -17,14 +17,12 @@ function requireConnectionString(value: string | undefined, label: string): stri
   return normalized;
 }
 
-/** Create the right pool type: Neon WS driver for neon.tech, standard pg for everything else */
 function createPool(url: string, opts: { max?: number; idleTimeoutMillis?: number; connectionTimeoutMillis?: number } = {}): AnyPool {
   const normalizedUrl = requireConnectionString(url, "Database connection string");
   if (normalizedUrl.includes("neon.tech")) {
     return new NeonPool({ connectionString: normalizedUrl, ...opts });
   }
 
-  // Standard pg — strip sslmode/channel_binding from URL, handle via ssl option
   const parsed = new URL(normalizedUrl);
   const needsSsl = ["supabase.co", "railway.app", "render.com", "amazonaws.com"]
     .some((h) => parsed.hostname.includes(h)) || parsed.searchParams.get("sslmode") === "require";
@@ -42,7 +40,7 @@ class PoolManager {
   private demoPool: AnyPool | null = null;
   private userPools = new Map<string, { connectionKey: string; pool: AnyPool }>();
   private schemaCache = new Map<string, { schema: Schema; expiresAt: number }>();
-  private readonly SCHEMA_TTL_MS = 10 * 60 * 1000; // 10 minutes
+  private readonly SCHEMA_TTL_MS = 10 * 60 * 1000;
 
   private getConnectionKey(userId: string, connectionString: string): string {
     const digest = createHash("sha256").update(connectionString).digest("hex");

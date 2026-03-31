@@ -25,16 +25,13 @@ export interface SafetyResult {
 export function validateAndSanitize(sql: string): SafetyResult {
   const trimmed = sql.trim();
 
-  // Block stacked queries (semicolons not at the very end)
   const withoutTrailingSemi = trimmed.replace(/;\s*$/, "");
   if (withoutTrailingSemi.includes(";")) {
     return { safe: false, reason: "Stacked queries are not allowed" };
   }
 
-  // Uppercase for keyword matching (don't mutate original yet)
   const upper = trimmed.toUpperCase();
 
-  // Must start with SELECT or WITH (for CTEs)
   if (!upper.startsWith("SELECT") && !upper.startsWith("WITH")) {
     return {
       safe: false,
@@ -42,12 +39,9 @@ export function validateAndSanitize(sql: string): SafetyResult {
     };
   }
 
-  // If it starts with WITH, make sure it ends with a SELECT (not a DML)
   if (upper.startsWith("WITH")) {
-    // Find the final statement keyword — it must be SELECT
-    // Strip CTE bodies (rough check: last top-level keyword)
     const lastKeyword = upper
-      .replace(/\([\s\S]*?\)/g, "") // strip parenthesised blocks
+      .replace(/\([\s\S]*?\)/g, "")
       .match(
         /\b(SELECT|INSERT|UPDATE|DELETE|DROP|TRUNCATE|ALTER|CREATE|GRANT|REVOKE)\b/g,
       );
@@ -60,9 +54,7 @@ export function validateAndSanitize(sql: string): SafetyResult {
     }
   }
 
-  // Block destructive keywords anywhere in the query
   for (const kw of BLOCKED_KEYWORDS) {
-    // Use word boundary check to avoid false positives (e.g. "CREATED_AT" ≠ "CREATE")
     const re = new RegExp(`\\b${kw}\\b`);
     if (re.test(upper)) {
       return {
@@ -72,22 +64,18 @@ export function validateAndSanitize(sql: string): SafetyResult {
     }
   }
 
-  // Inject or enforce LIMIT
   const sanitized = enforceLimitClause(trimmed);
 
   return { safe: true, sanitizedSql: sanitized };
 }
 
 function enforceLimitClause(sql: string): string {
-  // Remove trailing semicolons before processing
   const clean = sql.replace(/;\s*$/, "").trim();
   const upper = clean.toUpperCase();
 
-  // Check if LIMIT already exists
   const limitMatch = upper.match(/\bLIMIT\s+(\d+)\b/);
 
   if (!limitMatch) {
-    // No LIMIT — append one
     return `${clean} LIMIT ${MAX_ROWS}`;
   }
 

@@ -5,7 +5,6 @@ export const api = axios.create({
   withCredentials: true,
 })
 
-// Attach AI API key and provider from localStorage on every request
 api.interceptors.request.use((config) => {
   const aiKey = localStorage.getItem('ai_key') ?? localStorage.getItem('gemini_key')
   const aiProvider = localStorage.getItem('ai_provider') ?? 'gemini'

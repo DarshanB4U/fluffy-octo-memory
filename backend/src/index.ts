@@ -24,7 +24,6 @@ app.use(
       if (!origin) return callback(null, true);
       const allowed = process.env.CLIENT_URL;
       if (allowed && origin === allowed) return callback(null, true);
-      // In development, allow any origin
       if (process.env.NODE_ENV !== "production") return callback(null, true);
       return callback(new Error("Not allowed by CORS"), false);
     },
@@ -36,25 +35,22 @@ app.set("trust proxy", 1);
 app.use(express.json());
 app.use(cookieParser());
 
-// ── Public routes (no auth) ───────────────────────────────────────────────────
 app.get("/health", (_req, res) => res.json({ ok: true }));
 app.use("/api/auth", authRouter);
 app.use("/api/dashboard/share", publicDashboardRouter);
 
-// ── Protected routes ──────────────────────────────────────────────────────────
 app.use("/api/connect", authMiddleware, connectRouter);
 app.use("/api/query", authMiddleware, queryRouter);
 app.use("/api/dashboard", authMiddleware, dashboardRouter);
 
-// ── Graceful shutdown ─────────────────────────────────────────────────────────
 process.on("SIGTERM", async () => {
+  console.log("Shutting down gracefully...");
   await poolManager.destroyAll();
   process.exit(0);
 });
 
-// ── Global Error Handler ──────────────────────────────────────────────────────
 app.use((err: any, req: express.Request, res: express.Response, next: express.NextFunction) => {
-  console.error("Express Error:", err.message);
+  console.error("Something went wrong:", err.message);
   res.status(err.status || 500).json({
     success: false,
     data: null,
@@ -63,5 +59,6 @@ app.use((err: any, req: express.Request, res: express.Response, next: express.Ne
 });
 
 app.listen(PORT, () => {
-  console.log(`Server running on http://localhost:${PORT}`);
+  console.log(`Server is up on http://localhost:${PORT}`);
+  console.log(`Accepting requests from: ${process.env.CLIENT_URL || "any origin (dev mode)"}`);
 });

@@ -1,6 +1,5 @@
 import { Router } from "express";
 import { loginSchema, signupSchema } from "../lib/schema.js";
-// import { prisma } from "../db.js";
 import bcrypt from "bcryptjs";
 import { signToken, verifyToken } from "../lib/jwt.js";
 import { COOKIE_NAME, MAX_AGE } from "../lib/cookie.js";
@@ -33,6 +32,7 @@ authRouter.post("/signup", async (req, res) => {
     data: { email: data.email, name: data.name, password: passwordHash },
   });
 
+  console.log(`New user signed up: ${data.email}`);
   return res.status(201).json({ success: true, data: { message: "Account created" }, error: null });
 });
 
@@ -57,6 +57,7 @@ authRouter.post("/login", async (req, res) => {
   }
 
   const token = signToken({ userId: user.id, name: user.name });
+  console.log(`User logged in: ${user.email}`);
   return res
     .cookie(COOKIE_NAME, token, {
       httpOnly: true,
@@ -80,7 +81,6 @@ authRouter.post("/logout", async (req, res) => {
       const payload = verifyToken(token);
       await poolManager.destroyUserPool(payload.userId);
     } catch {
-      // Token already invalid — still clear the cookie
     }
   }
 

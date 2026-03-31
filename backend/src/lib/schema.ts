@@ -1,6 +1,5 @@
 import z from "zod";
 
-// ── Auth ──────────────────────────────────────────────────────────────────────
 
 export const signupSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters"),
@@ -13,7 +12,6 @@ export const loginSchema = z.object({
   password: z.string().min(1, "Password is required"),
 });
 
-// ── Connect ───────────────────────────────────────────────────────────────────
 
 export const connectSchema = z.discriminatedUnion("mode", [
   z.object({ mode: z.literal("demo") }),
@@ -25,7 +23,6 @@ export const connectSchema = z.discriminatedUnion("mode", [
 
 export type ConnectInput = z.infer<typeof connectSchema>;
 
-// ── Query ─────────────────────────────────────────────────────────────────────
 
 const conversationTurnSchema = z.object({
   role: z.enum(["user", "assistant"]),
@@ -48,7 +45,6 @@ export const querySchema = z.object({
 
 export type QueryInput = z.infer<typeof querySchema>;
 
-// ── Dashboard ─────────────────────────────────────────────────────────────────
 
 export const createDashboardSchema = z.object({
   title: z.string().min(1, "Title is required"),

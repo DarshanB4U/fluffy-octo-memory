@@ -8,7 +8,6 @@ import { prisma } from "../db.js";
 
 const dashboardRouter = Router();
 
-// ── List dashboards for the authenticated user ────────────────────────────────
 
 dashboardRouter.get("/", async (req, res) => {
   try {
@@ -25,7 +24,6 @@ dashboardRouter.get("/", async (req, res) => {
   }
 });
 
-// ── Get a single dashboard (authenticated) ────────────────────────────────────
 
 dashboardRouter.get("/:id", async (req, res) => {
   try {
@@ -45,7 +43,6 @@ dashboardRouter.get("/:id", async (req, res) => {
   }
 });
 
-// ── Create a dashboard ────────────────────────────────────────────────────────
 
 dashboardRouter.post("/", async (req, res) => {
   const parsed = createDashboardSchema.safeParse(req.body);
@@ -69,7 +66,6 @@ dashboardRouter.post("/", async (req, res) => {
   }
 });
 
-// ── Delete a dashboard ────────────────────────────────────────────────────────
 
 dashboardRouter.delete("/:id", async (req, res) => {
   try {
@@ -90,7 +86,6 @@ dashboardRouter.delete("/:id", async (req, res) => {
   }
 });
 
-// ── Add a widget to a dashboard ───────────────────────────────────────────────
 
 dashboardRouter.post("/widget", async (req, res) => {
   const parsed = addWidgetSchema.safeParse(req.body);
@@ -106,7 +101,6 @@ dashboardRouter.post("/widget", async (req, res) => {
     parsed.data;
 
   try {
-    // Ensure the dashboard belongs to this user
     const dashboard = await prisma.dashboard.findFirst({
       where: { id: dashboardId, userId: req.userId },
     });
@@ -134,7 +128,6 @@ dashboardRouter.post("/widget", async (req, res) => {
   }
 });
 
-// ── Update widget chart type ──────────────────────────────────────────────────
 
 dashboardRouter.patch("/widget/:widgetId", async (req, res) => {
   const parsed = updateWidgetSchema.safeParse(req.body);
@@ -147,7 +140,6 @@ dashboardRouter.patch("/widget/:widgetId", async (req, res) => {
   }
 
   try {
-    // Verify ownership via dashboard
     const widget = await prisma.widget.findFirst({
       where: { id: req.params.widgetId },
       include: { dashboard: true },
@@ -169,7 +161,6 @@ dashboardRouter.patch("/widget/:widgetId", async (req, res) => {
   }
 });
 
-// ── Delete a widget ───────────────────────────────────────────────────────────
 
 dashboardRouter.delete("/widget/:widgetId", async (req, res) => {
   try {
@@ -193,7 +184,6 @@ dashboardRouter.delete("/widget/:widgetId", async (req, res) => {
 
 export default dashboardRouter;
 
-// ── Public share router (no auth) ─────────────────────────────────────────────
 
 export const publicDashboardRouter = Router();
 

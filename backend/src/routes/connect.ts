@@ -28,9 +28,9 @@ connectRouter.post("/", async (req, res) => {
     const schema = await analyzer.analyze();
     const schemaStr = SchemaAnalyzer.toPromptString(schema);
 
-    // Cache the schema so query requests don't need to re-analyze
     const cacheKey = poolManager.getSchemaCacheKey(req.userId, mode, connectionString);
     poolManager.setCachedSchema(cacheKey, schema);
+    console.log(`User ${req.userId} connected to ${mode} database (${schema.tables.length} tables found)`);
 
     return res.status(200).json({
       success: true,
@@ -38,7 +38,7 @@ connectRouter.post("/", async (req, res) => {
       error: null,
     });
   } catch (err) {
-    console.error("Connect error:", err);
+    console.error("Failed to connect:", err);
     const message = err instanceof Error ? err.message : "Connection failed";
     return res.status(400).json({
       success: false,

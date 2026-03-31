@@ -8,6 +8,7 @@ import ws from "ws";
 neonConfig.webSocketConstructor = ws;
 
 const url = process.env.DEMO_DATABASE_URL!;
+console.log(url)
 const isNeon = url.includes("neon.tech");
 
 const pool = isNeon
@@ -20,7 +21,9 @@ const pool = isNeon
         connectionString: parsed.toString(),
         connectionTimeoutMillis: 30000,
         idleTimeoutMillis: 60000,
-        ssl: url.includes("supabase.co") ? { rejectUnauthorized: false } : undefined,
+        ssl: url.includes("sslmode=require") || url.includes("supabase.co") || url.includes("aivencloud.com")
+          ? { rejectUnauthorized: false }
+          : undefined,
       });
     })();
 

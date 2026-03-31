@@ -4,7 +4,7 @@ export interface User {
   email: string
 }
 
-export type ChartHint = 'line' | 'bar' | 'pie' | 'grouped_bar' | 'scatter' | 'table'
+export type ChartHint = 'line' | 'bar' | 'pie' | 'grouped_bar' | 'scatter' | 'table' | 'text'
 
 export interface QueryResult {
   sql: string

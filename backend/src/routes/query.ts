@@ -2,7 +2,7 @@ import { Router } from "express";
 import { querySchema } from "../lib/schema.js";
 import { poolManager } from "../lib/pool.js";
 import { SchemaAnalyzer } from "../lib/schema-analyzer.js";
-import { runQuery, QueryExecutionError } from "../lib/queryEngine.js";
+import { runQuery, QueryExecutionError, type ChatResponse } from "../lib/queryEngine.js";
 
 function friendlyDbError(msg: string): string {
   const lower = msg.toLowerCase();
@@ -81,6 +81,16 @@ queryRouter.post("/", async (req, res) => {
     }
 
     const result = await runQuery(pool, schema, aiProvider, aiKey, question, history);
+
+    // Conversational response — no SQL was executed
+    if ("type" in result && result.type === "chat") {
+      return res.status(200).json({
+        success: true,
+        data: null,
+        error: null,
+        chatMessage: (result as ChatResponse).message,
+      });
+    }
 
     return res.status(200).json({
       success: true,

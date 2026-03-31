@@ -1,4 +1,4 @@
-import { generateSql, fixSql } from "./gemini.js";
+import { generateSql, fixSql, classifyQuestion } from "./gemini.js";
 import { validateAndSanitize } from "./safety.js";
 import { type Schema, SchemaAnalyzer } from "./schema-analyzer.js";
 
@@ -10,7 +10,8 @@ export type ChartHint =
   | "pie"
   | "grouped_bar"
   | "scatter"
-  | "table";
+  | "table"
+  | "text";
 
 export interface QueryResult {
   sql: string;
@@ -65,7 +66,14 @@ function inferChartHint(
   columns: string[],
   rows: Record<string, unknown>[],
 ): ChartHint {
-  if (columns.length < 2 || rows.length === 0) return "table";
+  if (rows.length === 0) return "table";
+
+  // Single-value results → render as conversational text
+  if (rows.length === 1 && columns.length <= 2) {
+    return "text";
+  }
+
+  if (columns.length < 2) return "table";
 
   const lowerCols = columns.map((c) => c.toLowerCase());
 
@@ -109,6 +117,11 @@ function inferChartHint(
   return "table";
 }
 
+export interface ChatResponse {
+  type: "chat";
+  message: string;
+}
+
 /** Error thrown when the generated SQL cannot be executed against the user's DB */
 export class QueryExecutionError extends Error {
   constructor(
@@ -127,8 +140,15 @@ export async function runQuery(
   aiKey: string,
   question: string,
   history: ConversationTurn[],
-): Promise<QueryResult> {
+): Promise<QueryResult | ChatResponse> {
   const schemaStr = SchemaAnalyzer.toPromptString(schema);
+
+  // Classify whether this question needs a DB query or is conversational
+  const classification = await classifyQuestion(aiProvider, aiKey, question, schemaStr);
+  if (classification.type === "chat") {
+    return { type: "chat", message: classification.answer ?? "I can help you query your database. Ask me a question about your data!" };
+  }
+
   const systemPrompt = buildSystemPrompt(schemaStr);
   const userMessage = buildUserMessage(question, history);
 

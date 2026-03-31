@@ -23,8 +23,8 @@ export default function ChartTypeSwitcher({ current, onChange }: ChartTypeSwitch
           onClick={() => onChange(value)}
           className={`px-2.5 py-1 rounded-md text-xs font-medium transition ${
             current === value
-              ? 'bg-violet-600 text-white'
-              : 'bg-gray-800 text-gray-400 hover:bg-gray-700 hover:text-white'
+              ? 'bg-indigo-600 text-white'
+              : 'bg-zinc-800 text-zinc-400 hover:bg-zinc-700 hover:text-white'
           }`}
         >
           <span className="mr-1">{icon}</span>

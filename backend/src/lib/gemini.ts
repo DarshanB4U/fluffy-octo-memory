@@ -138,6 +138,64 @@ export async function generateSql(
   throw lastError ?? new Error("AI request failed after retries");
 }
 
+export async function classifyQuestion(
+  provider: string,
+  apiKey: string,
+  question: string,
+  schemaContext: string,
+): Promise<{ type: "query" | "chat"; answer?: string }> {
+  const systemPrompt = `You are a helpful assistant for a database query tool. Given a user's message and the database schema, decide if the message requires running a SQL query against the database or if it's a general/conversational question.
+
+Rules:
+- If the question asks about data in the database (counts, lists, aggregations, lookups, comparisons, trends, etc.), respond with: QUERY
+- If the question is conversational (greetings, asking what you can do, asking for explanations about the schema, general help, etc.), respond with: CHAT: <your helpful response>
+
+Database schema:
+${schemaContext}
+
+Respond with ONLY one of:
+- QUERY
+- CHAT: <your response>`;
+
+  let raw = "";
+
+  if (provider === "openai") {
+    raw = await fetchOpenAICompat(
+      "https://api.openai.com/v1/chat/completions",
+      apiKey,
+      OPENAI_MODEL,
+      systemPrompt,
+      question,
+    );
+  } else if (provider === "openrouter") {
+    raw = await fetchOpenAICompat(
+      "https://openrouter.ai/api/v1/chat/completions",
+      apiKey,
+      OPENROUTER_MODEL,
+      systemPrompt,
+      question,
+    );
+  } else {
+    const ai = new GoogleGenAI({ apiKey });
+    const response = await ai.models.generateContent({
+      model: GEMINI_MODEL,
+      contents: [
+        { role: "user", parts: [{ text: systemPrompt }] },
+        { role: "model", parts: [{ text: "Understood. I will classify the question as QUERY or CHAT." }] },
+        { role: "user", parts: [{ text: question }] },
+      ],
+      config: { temperature: TEMPERATURE },
+    });
+    raw = response.text || "";
+  }
+
+  const trimmed = raw.trim();
+  if (trimmed.toUpperCase().startsWith("CHAT:")) {
+    return { type: "chat", answer: trimmed.slice(5).trim() };
+  }
+  return { type: "query" };
+}
+
 export async function fixSql(
   provider: string,
   apiKey: string,

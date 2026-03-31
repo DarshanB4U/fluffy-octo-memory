@@ -83,12 +83,12 @@ export default function Connect() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-950 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-zinc-950 flex items-center justify-center p-4">
       <div className="w-full max-w-lg">
         {/* Header */}
         <div className="flex items-center justify-between mb-8">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-violet-600 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center">
               <svg className="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
               </svg>
@@ -96,19 +96,19 @@ export default function Connect() {
             <span className="text-lg font-semibold text-white">QueryMind</span>
           </div>
           <div className="flex items-center gap-3">
-            <span className="text-sm text-gray-400">{user?.name}</span>
+            <span className="text-sm text-zinc-400">{user?.name}</span>
             <button
               onClick={handleLogout}
-              className="text-sm text-gray-400 hover:text-white transition"
+              className="text-sm text-zinc-400 hover:text-white transition"
             >
               Sign out
             </button>
           </div>
         </div>
 
-        <div className="bg-gray-900 rounded-2xl border border-gray-800 p-8">
+        <div className="bg-zinc-900 rounded-2xl border border-zinc-800 p-8">
           <h1 className="text-xl font-bold text-white mb-1">Connect a database</h1>
-          <p className="text-gray-400 text-sm mb-6">Choose a database to start asking questions</p>
+          <p className="text-zinc-400 text-sm mb-6">Choose a database to start asking questions</p>
 
           {error && (
             <div className="bg-red-500/10 border border-red-500/30 text-red-400 text-sm rounded-lg px-4 py-3 mb-5">
@@ -119,13 +119,13 @@ export default function Connect() {
           <form onSubmit={handleConnect} className="space-y-5">
             {/* AI Provider */}
             <div>
-              <label className="block text-sm font-medium text-gray-300 mb-1.5">
+              <label className="block text-sm font-medium text-zinc-300 mb-1.5">
                 AI Provider
               </label>
               <select
                 value={providerInput}
                 onChange={(e) => setProviderInput(e.target.value)}
-                className="w-full bg-gray-800 border border-gray-700 rounded-lg px-3.5 py-2.5 text-white text-sm focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent transition"
+                className="w-full bg-zinc-800 border border-zinc-700 rounded-lg px-3.5 py-2.5 text-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition"
               >
                 <option value="gemini">Google Gemini</option>
                 <option value="openai">OpenAI (ChatGPT)</option>
@@ -135,7 +135,7 @@ export default function Connect() {
 
             {/* AI Key */}
             <div>
-              <label className="block text-sm font-medium text-gray-300 mb-1.5">
+              <label className="block text-sm font-medium text-zinc-300 mb-1.5">
                 API Key
               </label>
               <input
@@ -143,22 +143,22 @@ export default function Connect() {
                 value={aiInput}
                 onChange={(e) => setAiInput(e.target.value)}
                 placeholder={providerInput === 'gemini' ? 'AIza…' : providerInput === 'openai' ? 'sk-…' : 'sk-or-v1-…'}
-                className="w-full bg-gray-800 border border-gray-700 rounded-lg px-3.5 py-2.5 text-white placeholder-gray-500 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent transition"
+                className="w-full bg-zinc-800 border border-zinc-700 rounded-lg px-3.5 py-2.5 text-white placeholder-zinc-500 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition"
               />
-              <p className="text-xs text-gray-500 mt-1">Stored in your browser and sent only with your requests. It is not persisted server-side.</p>
+              <p className="text-xs text-zinc-500 mt-1">Stored in your browser and sent only with your requests. It is not persisted server-side.</p>
             </div>
 
             {/* Mode toggle */}
             <div>
-              <label className="block text-sm font-medium text-gray-300 mb-2">Database</label>
+              <label className="block text-sm font-medium text-zinc-300 mb-2">Database</label>
               <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"
                   onClick={() => setMode('demo')}
                   className={`rounded-lg border px-4 py-3 text-sm font-medium transition text-left ${
                     mode === 'demo'
-                      ? 'bg-violet-600/20 border-violet-500 text-violet-300'
-                      : 'bg-gray-800 border-gray-700 text-gray-400 hover:border-gray-500'
+                      ? 'bg-indigo-600/20 border-indigo-500 text-indigo-300'
+                      : 'bg-zinc-800 border-zinc-700 text-zinc-400 hover:border-zinc-500'
                   }`}
                 >
                   <div className="font-semibold mb-0.5">Demo database</div>
@@ -172,8 +172,8 @@ export default function Connect() {
                   onClick={() => setMode('custom')}
                   className={`rounded-lg border px-4 py-3 text-sm font-medium transition text-left ${
                     mode === 'custom'
-                      ? 'bg-violet-600/20 border-violet-500 text-violet-300'
-                      : 'bg-gray-800 border-gray-700 text-gray-400 hover:border-gray-500'
+                      ? 'bg-indigo-600/20 border-indigo-500 text-indigo-300'
+                      : 'bg-zinc-800 border-zinc-700 text-zinc-400 hover:border-zinc-500'
                   }`}
                 >
                   <div className="font-semibold mb-0.5">Your database</div>
@@ -185,7 +185,7 @@ export default function Connect() {
             {/* Custom connection string */}
             {mode === 'custom' && (
               <div>
-                <label className="block text-sm font-medium text-gray-300 mb-1.5">
+                <label className="block text-sm font-medium text-zinc-300 mb-1.5">
                   Connection String
                 </label>
                 <input
@@ -194,7 +194,7 @@ export default function Connect() {
                   onChange={(e) => setConnectionString(e.target.value)}
                   required
                   placeholder="postgresql://user:password@host:5432/dbname"
-                  className="w-full bg-gray-800 border border-gray-700 rounded-lg px-3.5 py-2.5 text-white placeholder-gray-500 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent transition"
+                  className="w-full bg-zinc-800 border border-zinc-700 rounded-lg px-3.5 py-2.5 text-white placeholder-zinc-500 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition"
                 />
               </div>
             )}
@@ -202,7 +202,7 @@ export default function Connect() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-violet-600 hover:bg-violet-500 disabled:opacity-50 disabled:cursor-not-allowed text-white font-medium rounded-lg py-2.5 text-sm transition flex items-center justify-center gap-2"
+              className="w-full bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed text-white font-medium rounded-lg py-2.5 text-sm transition flex items-center justify-center gap-2"
             >
               {loading && <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />}
               {loading ? 'Connecting…' : 'Connect & analyze schema'}

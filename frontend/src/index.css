@@ -1,1 +1,37 @@
 @import "tailwindcss";
+
+@theme {
+  /* Onyx & Emerald Professional Dark Theme */
+  --color-primary: #10b981; /* Emerald 500 */
+  --color-primary-hover: #059669; /* Emerald 600 */
+  --color-background: #09090b; /* Zinc 950 - True Neutral Dark */
+  --color-surface: #18181b; /* Zinc 900 */
+  --color-text-main: #fafafa; /* Zinc 50 */
+
+  /* Re-mapping for standard JSX classes to follow the Onyx & Emerald Theme */
+  /* We map 'indigo' to Emerald to repurpose existing classes without touching JSX */
+  --color-indigo-600: #10b981; /* Emerald 500 */
+  --color-indigo-500: #34d399; /* Emerald 400 */
+  --color-indigo-400: #6ee7b7; /* Emerald 300 */
+
+  --color-zinc-950: #09090b; 
+  --color-zinc-900: #18181b; 
+  --color-zinc-800: #27272a; 
+  --color-zinc-700: #3f3f46;
+  --color-zinc-600: #52525b;
+  --color-zinc-500: #71717a;
+  --color-zinc-400: #a1a1aa; 
+  --color-zinc-300: #d4d4d8;
+  --color-zinc-200: #e4e4e7;
+  --color-zinc-100: #f4f4f5; 
+}
+
+:root {
+  --accent: #10b981;
+  --accent-bg: color-mix(in srgb, #10b981, transparent 85%);
+  --accent-border: #34d399;
+  --border: #27272a;
+  --text-h: #fafafa;
+  --social-bg: #18181b;
+  --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.6), 0 2px 4px -2px rgb(0 0 0 / 0.6);
+}
